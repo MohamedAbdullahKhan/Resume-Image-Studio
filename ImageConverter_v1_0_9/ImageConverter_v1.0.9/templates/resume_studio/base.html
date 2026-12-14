@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Resume Studio{% endblock %} · v{{ version }}</title>
+<link rel="stylesheet" href="/static/base.css"><link rel="stylesheet" href="/static/resume/css/resume.css">
+</head><body{% block bodyattrs %}{% endblock %}>
+{% block content %}{% endblock %}
+<footer style="text-align:center;color:var(--mute);font-size:.78rem;padding:18px">Resume Studio v{{ version }} · local-first: your resumes never leave this computer</footer>
+<script src="/static/resume/js/common.js"></script>
+{% block scripts %}{% endblock %}
+</body></html>

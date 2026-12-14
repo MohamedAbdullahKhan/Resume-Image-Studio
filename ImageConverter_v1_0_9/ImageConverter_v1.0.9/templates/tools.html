@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tools v{{ version }}</title>
+<style>
+:root{--bg:#e9edf0;--ink:#16222c;--mute:#5b6b78;--line:#c3ccd3;--panel:#f7f9fa;--acc:#0b6e6e;--acc-ink:#fff;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#10171c;--ink:#e6edf1;--mute:#92a3af;--line:#2b3943;--panel:#18222a;--acc:#3cc2b8;--acc-ink:#07201e;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}
+a{color:var(--acc)}h1{font:700 2rem/1.1 "Segoe UI Semibold","Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 24px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;border-radius:4px}
+button:hover{border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#q{width:100%;max-width:520px;padding:11px 14px;margin:0 0 16px;font:inherit;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.th{width:40px;height:40px;object-fit:cover;border-radius:3px;margin-right:8px;background:#8883;flex:none}.bdg{width:40px;height:40px;margin-right:8px;border-radius:3px;background:var(--line);color:var(--ink);font-size:.62rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.card.feature{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+.card small{color:var(--acc);font-size:.75rem;font-weight:700;margin-top:auto}
+#gtabs,#ctabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+#gtabs button{font-weight:700;padding:10px 22px}
+#gtabs button[aria-pressed=true],#ctabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;min-height:104px}
+.card strong{font-size:1.02rem}.card span{color:var(--mute);font-size:.86rem}
+#drop{border:2px dashed var(--line);border-radius:6px;background:var(--panel);padding:28px 20px;text-align:center}
+#drop.over{border-color:var(--acc)}
+#list{list-style:none;margin:12px 0 0;padding:0}
+#list li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--line);border-bottom:0;background:var(--panel);font-size:.9rem}
+#list li:last-child{border-bottom:1px solid var(--line)}#list li span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#list button{padding:2px 8px;font-size:.8rem}
+.f{display:block;margin:12px 0 0;font-size:.9rem;font-weight:600}
+.f input[type=text],.f input[type=number],.f input[type=password],.f select,.f textarea{display:block;width:100%;max-width:420px;margin-top:4px;padding:8px;font:inherit;font-weight:400;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.f.c{font-weight:400}
+fieldset{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:10px 16px;margin:20px 0 0}
+fieldset label{display:block;padding:3px 0}
+#go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700;padding:13px 28px;font-size:1.05rem;margin-top:22px}
+#go:disabled{opacity:.45;cursor:not-allowed}
+#msg{margin-top:14px;min-height:1.5em}#msg.err{color:var(--err)}
+</style></head><body><main>
+<nav style="margin-bottom:18px"><b>Home: all tools</b> &nbsp;|&nbsp; <a href="/convert">Image format converter</a></nav>
+<section id="home"><h1>All tools</h1><p class="sub" id="count">Everything runs on your computer. Pick a tool.</p>
+<input id="q" type="search" placeholder="Search all tools (e.g. compress, word, watermark)" aria-label="Search tools">
+<div id="gtabs"></div><div id="ctabs"></div><div id="grid"></div></section>
+<section id="work" hidden>
+  <p><a href="#" id="back">&larr; All tools</a></p>
+  <h1 id="tt"></h1><p class="sub" id="td"></p>
+  <div id="drop"><p style="margin:0 0 12px" id="dh">Drop file(s) here</p><button id="pick">Choose file(s)</button>
+    <input id="fi" type="file" hidden></div>
+  <ul id="list"></ul>
+  <div id="xbox" hidden><label class="f"><span id="xl"></span><input id="xi" type="file" accept="image/*"></label></div>
+  <div id="opts"></div>
+  <fieldset><legend style="position:absolute;left:-9999px">Output</legend>
+    <label><input type="radio" name="m" value="dl" checked> Download</label>
+    <label><input type="radio" name="m" value="folder"> Auto-save to a folder</label>
+    <div id="fb" hidden style="margin:2px 0 6px 26px"><label class="f" style="margin:0"><input id="dest" type="text" placeholder="C:\Users\you\Documents\Output" aria-label="Output folder"></label>
+      <button id="bb" style="margin-top:8px">Browse...</button></div>
+  </fieldset>
+  <button id="go" disabled>Process</button>
+  <div id="msg" role="status"></div>
+</section>
+<p class="sub" style="margin-top:36px;font-size:.85rem">Tools v{{ version }}. Not built yet: PDF Forms, AI Summarizer, Translate PDF; PDF editor has no shapes/images/freehand yet.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let tools=[],cur=null,files=[];
+const ce=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let grp="all",catSel="All",q="";try{grp=localStorage.getItem("grp2")||"all"}catch(e){}
+const GROUPS=[["all","All tools"],["resume","Resume Studio"],["pdf","PDF"],["image","Images"],["word","Word"],["excel","Excel"],["slides","Slides"]];
+const GL=Object.fromEntries(GROUPS);
+const ORDER=["Create","Organize","Optimize","Convert to PDF","Convert from PDF","Convert","Edit","Security"];
+const catOf=t=>(["image","word","slides","excel"].includes(grp)&&t.cat.startsWith("Convert"))?"Convert":t.cat;
+fetch("/api/pdf/tools").then(r=>r.json()).then(t=>{tools=t;route();drawHome()});
+$("q").oninput=e=>{q=e.target.value.trim().toLowerCase();drawHome()};
+const EXTRA=[
+ {title:"Resume Studio",desc:"Build ATS-ready resumes with 12 templates, a visual editor, DOCX/PDF export, resume import and a transparent ATS checker. Everything stays on your computer.",href:"/resume",groups:["resume"],cat:"Create",feature:true},
+ {title:"Resume template gallery",desc:"Preview the 12 resume templates and see which are safest for online applications.",href:"/resume/templates",groups:["resume"],cat:"Create"},
+ {title:"Import a resume",desc:"Turn an existing DOCX, text PDF or TXT resume into an editable one.",href:"/resume/import",groups:["resume"],cat:"Create"},
+ {title:"Image editor",desc:"Crop with the mouse (free or locked ratio), resize, rotate, adjust, with live preview.",href:"/image-editor",groups:["image"],cat:"Edit"},
+ {title:"PDF page organizer",desc:"Drag thumbnails to reorder, rotate, duplicate, delete or insert blank pages.",href:"/pdf-editor#pages",groups:["pdf"],cat:"Organize"},
+ {title:"Edit PDF text",desc:"Click text to change it in place, keeping font, size and colour. Add or delete text.",href:"/pdf-editor#edit",groups:["pdf"],cat:"Edit"},
+ {title:"Document studio",desc:"Preview Word, PowerPoint and Excel visually. Reorder slides and sheets, or send pages to the PDF editor.",href:"/doc-studio",groups:["word","slides","excel"],cat:"Organize"},
+ {title:"Convert image format",desc:"HEIC/HIF, JPG, PNG, GIF, WEBP, BMP, TIFF, ICO, PDF with whole-folder support.",href:"/convert",groups:["image"],cat:"Convert"}];
+function drawHome(){const gt=$("gtabs");gt.innerHTML="";
+  GROUPS.forEach(([k,l])=>{const b=ce("button",l);b.setAttribute("aria-pressed",k===grp);b.onclick=()=>{grp=k;catSel="All";try{localStorage.setItem("grp2",k)}catch(e){}drawHome()};gt.append(b)});
+  const all=[...EXTRA,...tools],list=all.filter(t=>grp==="all"||t.groups.includes(grp)).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));
+  const cats=["All",...[...new Set(list.map(catOf))].sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))];if(!cats.includes(catSel))catSel="All";
+  const ct=$("ctabs");ct.innerHTML="";cats.forEach(c=>{const b=ce("button",c);b.setAttribute("aria-pressed",c===catSel);b.onclick=()=>{catSel=c;drawHome()};ct.append(b)});
+  const g=$("grid");g.innerHTML="";let n=0;
+  const rx=q?new RegExp("\\b"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"i"):null;
+  const sc=t=>!rx?0:rx.test(t.title)?0:rx.test(t.desc)?1:2;
+  list.filter(t=>(catSel==="All"||catOf(t)===catSel)&&sc(t)<2).sort((a,b)=>sc(a)-sc(b)).forEach(x=>{const b=ce("button",null,"card"+(x.feature?" feature":""));b.append(ce("strong",x.title),ce("span",x.desc));
+    if(grp==="all")b.append(ce("small",x.groups.map(k=>GL[k]).join(" · ")+(x.href?" · visual":"")));b.onclick=()=>{if(x.href)location.href=x.href;else location.hash=x.id};g.append(b);n++});
+  $("count").textContent=`${n} tool${n===1?"":"s"} shown. Everything runs on your computer.`;
+  if(!n)g.append(ce("p","No tool matches that search.","sub"))}
+function route(){const id=location.hash.slice(1);cur=tools.find(t=>t.id===id)||null;files=[];
+  $("home").hidden=!!cur;$("work").hidden=!cur;if(cur)openTool()}
+window.onhashchange=route;$("back").onclick=e=>{e.preventDefault();location.hash=""};
+function openTool(){$("tt").textContent=cur.title;$("td").textContent=cur.desc;$("msg").textContent="";$("msg").className="";
+  $("fi").accept=cur.accept;$("fi").multiple=cur.multi;$("dh").textContent=(cur.multi?"Drop files here":"Drop a file here")+(cur.nofile?" (optional)":"");
+  $("xbox").hidden=!cur.extra;$("xl").textContent=cur.extra||"";$("xi").value="";
+  const o=$("opts");o.innerHTML="";
+  cur.opts.forEach(p=>{const l=ce("label",null,p.t==="check"?"f c":"f");let i;
+    if(p.t==="select"){i=ce("select");p.choices.forEach(c=>{const op=ce("option",c[1]);op.value=c[0];i.append(op)})}
+    else if(p.t==="textarea"){i=ce("textarea");i.rows=4}
+    else if(p.t==="check"){i=ce("input");i.type="checkbox";i.checked=p.default==="1"}
+    else{i=ce("input");i.type=p.t==="number"?"number":p.t==="password"?"password":p.t==="color"?"color":"text"}
+    if(p.t!=="check")i.value=p.default;i.id="o_"+p.k;
+    if(p.t==="check"){l.append(i," "+p.label)}else{l.append(p.label,i)}o.append(l)});
+  render()}
+const okExt=n=>cur.accept.split(",").includes("."+n.split(".").pop().toLowerCase());
+function add(fl){for(const f of fl){if(!okExt(f.name)){$("msg").className="err";$("msg").textContent=`Skipped ${f.name}: this tool accepts ${cur.accept}`;continue}
+  if(!cur.multi)files=[];files.push(f)}render()}
+const TC=new WeakMap();
+function thumb(f){if(TC.has(f))return TC.get(f);const ext=f.name.split(".").pop().toLowerCase();let p;
+  if(["jpg","jpeg","png","webp","gif","bmp"].includes(ext))p=Promise.resolve(URL.createObjectURL(f));
+  else if(["pdf","heic","heif","hif","tif","tiff","avif","ico"].includes(ext)){const fd=new FormData();fd.append("file",f);p=fetch("/api/preview/thumb",{method:"POST",body:fd}).then(r=>r.status===200?r.blob().then(b=>URL.createObjectURL(b)):null).catch(()=>null)}
+  else p=Promise.resolve(null);TC.set(f,p);return p}
+function render(){const ul=$("list");ul.innerHTML="";
+  files.forEach((f,i)=>{const li=ce("li");const bd=ce("span",f.name.split(".").pop().slice(0,4).toUpperCase(),"bdg");li.append(bd);thumb(f).then(u=>{if(u){const im=ce("img",null,"th");im.src=u;im.alt="";bd.replaceWith(im)}});li.append(ce("span",f.name,"n"));
+    const mk=(t,fn,dis)=>{const b=ce("button",t);b.disabled=!!dis;b.onclick=fn;return b};
+    if(cur.multi){li.append(mk("Up",()=>{[files[i-1],files[i]]=[files[i],files[i-1]];render()},i===0),mk("Down",()=>{[files[i+1],files[i]]=[files[i],files[i+1]];render()},i===files.length-1))}
+    li.append(mk("Remove",()=>{files.splice(i,1);render()}));ul.append(li)});
+  $("go").disabled=!files.length&&!cur.nofile}
+$("pick").onclick=()=>$("fi").click();$("fi").onchange=e=>{add([...e.target.files]);e.target.value=""};
+const d=$("drop");["dragenter","dragover"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.add("over")}));
+["dragleave","drop"].forEach(t=>d.addEventListener(t,e=>{e.preventDefault();d.classList.remove("over")}));
+d.addEventListener("drop",e=>add([...e.dataTransfer.files]));
+const mode=()=>document.querySelector("input[name=m]:checked").value;
+document.querySelectorAll("input[name=m]").forEach(r=>r.onchange=()=>{$("fb").hidden=mode()!=="folder"});
+try{$("dest").value=localStorage.getItem("dest")||""}catch(e){}
+$("bb").onclick=async()=>{const m=$("msg");m.className="";m.textContent="Pick a folder in the dialog (it may open behind this window)...";
+  try{const r=await fetch("/api/pick-folder",{method:"POST"}),j=await r.json();if(!r.ok)throw new Error(j.error);if(j.path)$("dest").value=j.path;m.textContent=""}
+  catch(err){m.className="err";m.textContent=err.message}};
+$("go").onclick=async()=>{const m=$("msg");m.className="";m.textContent="Working...";$("go").disabled=true;
+  const fd=new FormData();files.forEach(f=>fd.append("files",f,f.name));
+  cur.opts.forEach(p=>{const i=$("o_"+p.k);fd.append(p.k,p.t==="check"?(i.checked?"1":"0"):i.value)});
+  if(cur.extra&&$("xi").files[0])fd.append("extra",$("xi").files[0]);
+  if(mode()==="folder"){const v=$("dest").value.trim();if(!v){m.className="err";m.textContent="Choose or type an output folder first.";$("go").disabled=false;return}
+    fd.append("dest",v);try{localStorage.setItem("dest",v)}catch(e){}}
+  try{const r=await fetch("/api/pdf/"+cur.id,{method:"POST",body:fd});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Failed")}
+    const ct=r.headers.get("Content-Type")||"";
+    if(ct.includes("json")){const j=await r.json();m.textContent=`Saved ${j.saved.length} file(s) to ${j.dest}`+(j.note?". "+j.note:"")}
+    else{const cd=r.headers.get("Content-Disposition")||"",mt=/filename\*=UTF-8''([^;]+)/i.exec(cd)||/filename="?([^";]+)/i.exec(cd);
+      const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download=mt?decodeURIComponent(mt[1]):"result";a.click();
+      const n=decodeURIComponent(r.headers.get("X-Note")||"");m.textContent="Done."+(n?" "+n:"")}
+  }catch(err){m.className="err";m.textContent=err.message}
+  $("go").disabled=!files.length&&!cur.nofile};
+</script></body></html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Image Converter v{{ version }}</title>
+<style>
+:root{--bg:#e9edf0;--ink:#16222c;--mute:#5b6b78;--line:#c3ccd3;--panel:#f7f9fa;--acc:#0b6e6e;--acc-ink:#fff;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#10171c;--ink:#e6edf1;--mute:#92a3af;--line:#2b3943;--panel:#18222a;--acc:#3cc2b8;--acc-ink:#07201e;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+h1{font:700 2rem/1.1 "Segoe UI Semibold","Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 24px}
+#drop{border:2px dashed var(--line);border-radius:6px;background:var(--panel);padding:36px 20px;text-align:center}
+#drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--panel))}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;border-radius:4px}
+button:hover{border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h2{font-size:1rem;margin:28px 0 10px}
+#list{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel);margin:0;padding:0;list-style:none}
+#list li{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line);font-size:.9rem}
+#list li:last-child{border:0}
+#list li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list .x{color:var(--mute);cursor:pointer;background:none;border:0;padding:0 4px}
+.empty{color:var(--mute);padding:14px 12px}
+#fmts{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+#fmts button{padding:14px 0;font-weight:700;font-size:1.05rem}
+#fmts button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+#go{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:700;padding:13px 28px;font-size:1.05rem}
+#go:disabled{opacity:.45;cursor:not-allowed}
+fieldset{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:10px 16px;margin:0}
+fieldset label{display:block;padding:4px 0}
+#fbox{margin:2px 0 8px 26px}
+#fbox input[type=text]{width:100%;max-width:520px;padding:8px;font:inherit;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+#res{list-style:none;margin:14px 0 0;padding:0}
+#res li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 12px;border:1px solid var(--line);border-bottom:0;background:var(--panel);font-size:.9rem}
+#res li:last-child{border-bottom:1px solid var(--line)}
+#msg{margin-top:14px;min-height:1.5em}#msg.err{color:var(--err)}
+@media (prefers-reduced-motion:no-preference){ #drop{transition:background .15s,border-color .15s}}
+</style></head><body><main>
+<nav style="margin-bottom:18px"><a href="/" style="color:var(--acc)">&larr; All tools</a> &nbsp;|&nbsp; <b>Image format converter</b></nav>
+<h1>Image Converter</h1>
+<p class="sub">Convert HEIC, JPG, PNG, GIF, WebP, BMP, TIFF and ICO files to the format you pick. Files stay on your computer.</p>
+
+<div id="drop">
+  <p style="margin:0 0 14px">Drop files or a folder here</p>
+  <div class="row" style="justify-content:center">
+    <button id="bf">Add files</button><button id="bd">Add folder</button><button id="bc">Clear all</button>
+  </div>
+  <input id="fi" type="file" multiple hidden>
+  <input id="di" type="file" webkitdirectory hidden>
+</div>
+
+<h2 id="cnt">No files selected</h2>
+<ul id="list"><li class="empty">Nothing added yet.</li></ul>
+
+<h2>Convert to</h2>
+<div id="fmts">{% for f in formats %}<button aria-pressed="{{ 'true' if f=='jpg' else 'false' }}" data-f="{{ f }}">{{ f|upper }}</button>{% endfor %}</div>
+
+<h2>Quality <output id="qv">90</output> <small style="color:var(--mute)">(JPG, WebP, HEIC only)</small></h2>
+<input id="q" type="range" min="1" max="100" value="90" style="width:260px">
+
+<h2>Save results</h2>
+<fieldset id="mode"><legend class="sr" style="position:absolute;left:-9999px">Save mode</legend>
+<label><input type="radio" name="mode" value="download" checked> Download (one file, or a ZIP for many)</label>
+<label><input type="radio" name="mode" value="folder"> Auto-save to a folder</label>
+<div id="fbox" hidden>
+  <input id="dest" type="text" placeholder="C:\Users\you\Pictures\Converted" aria-label="Output folder path">
+  <div class="row" style="margin-top:8px"><button id="bb">Browse...</button>
+  <label><input type="checkbox" id="keep" checked> Keep subfolders</label>
+  <label><input type="checkbox" id="openf" checked> Open folder when done</label></div>
+</div>
+<label><input type="radio" name="mode" value="manual"> Convert, then save files one by one</label>
+</fieldset>
+
+<div class="row" style="margin-top:28px"><button id="go" disabled>Convert</button></div>
+<div id="msg" role="status"></div>
+<ul id="res"></ul>
+<p class="sub" style="margin-top:32px;font-size:.85rem">Animated GIFs keep only the first frame. Transparent images get a white background in JPG, BMP and PDF. v{{ version }}</p>
+</main>
+<script>
+const EXT=new Set("heic heif hif jpg jpeg jfif jpe jif png apng gif webp bmp dib tif tiff ico avif tga pcx ppm pgm pbm jp2 j2k dds".split(" "));
+const $=id=>document.getElementById(id);
+let items=[],fmt="jpg",skipped=0;
+const ok=f=>EXT.has(f.name.split(".").pop().toLowerCase())||(f.type||"").startsWith("image/");
+function add(list){const bad={},n0=items.length;
+  for(const it of list){if(!ok(it.file)){skipped++;const x=(it.file.name.split(".").pop()||"none").toLowerCase();bad[x]=(bad[x]||0)+1;continue}
+    if(!items.some(x=>x.path===it.path&&x.file.size===it.file.size))items.push(it)}
+  render();const m=$("msg"),added=items.length-n0;m.className=list.length&&!added?"err":"";
+  m.textContent=`Browser gave ${list.length} file(s); added ${added}`+(Object.keys(bad).length?`; skipped types: ${Object.entries(bad).map(([k,v])=>k+" x"+v).join(", ")}`:"")}
+function render(){
+  $("cnt").textContent=items.length?items.length+" file"+(items.length>1?"s":"")+" selected"+(skipped?` (${skipped} unsupported skipped)`:""):"No files selected";
+  $("list").innerHTML=items.length?"":'<li class="empty">Nothing added yet.</li>';
+  items.forEach((it,i)=>{const li=document.createElement("li");
+    const a=document.createElement("span");a.textContent=it.path;
+    const b=document.createElement("button");b.className="x";b.textContent="Remove";b.setAttribute("aria-label","Remove "+it.path);
+    b.onclick=()=>{items.splice(i,1);render()};
+    li.append(a,b);$("list").append(li)});
+  $("go").disabled=!items.length}
+$("bf").onclick=()=>$("fi").click();$("bd").onclick=()=>$("di").click();
+$("bc").onclick=()=>{items=[];skipped=0;$("msg").textContent="";render()};
+$("fi").onchange=e=>{add([...e.target.files].map(f=>({file:f,path:f.name})));setTimeout(()=>{e.target.value=""},0)};
+$("di").onchange=e=>{add([...e.target.files].map(f=>({file:f,path:f.webkitRelativePath||f.name})));setTimeout(()=>{e.target.value=""},0)};
+async function walk(en,pre,out){
+  if(en.isFile)await new Promise(r=>en.file(f=>{out.push({file:f,path:pre+f.name});r()},r));
+  else if(en.isDirectory){const rd=en.createReader();let all=[];
+    for(;;){const b=await new Promise(r=>rd.readEntries(r,()=>r([])));if(!b.length)break;all=all.concat(b)}
+    for(const e of all)await walk(e,pre+en.name+"/",out)}}
+const drop=$("drop");
+["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",async e=>{const out=[];
+  const ens=[...e.dataTransfer.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(ens.length)for(const en of ens)await walk(en,"",out);
+  else for(const f of e.dataTransfer.files)out.push({file:f,path:f.name});
+  add(out)});
+$("fmts").onclick=e=>{const b=e.target.closest("button");if(!b)return;fmt=b.dataset.f;
+  document.querySelectorAll("#fmts button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
+$("q").oninput=e=>$("qv").textContent=e.target.value;
+const mode=()=>document.querySelector("input[name=mode]:checked").value;
+document.querySelectorAll("input[name=mode]").forEach(r=>r.onchange=()=>{$("fbox").hidden=mode()!=="folder"});
+try{$("dest").value=localStorage.getItem("dest")||""}catch(e){}
+$("bb").onclick=async()=>{const m=$("msg");m.className="";m.textContent="Pick a folder in the dialog (it may open behind this window)...";
+  try{const r=await fetch("/api/pick-folder",{method:"POST"}),j=await r.json();if(!r.ok)throw new Error(j.error);
+    if(j.path)$("dest").value=j.path;m.textContent=j.path?"":"No folder chosen."}catch(err){m.className="err";m.textContent=err.message}};
+function pack(it){const fd=new FormData();fd.append("format",fmt);fd.append("quality",$("q").value);
+  fd.append("files",it.file,it.file.name);fd.append("paths",it.path);return fd}
+function cdName(r){const cd=r.headers.get("Content-Disposition")||"";
+  const mt=/filename\*=UTF-8''([^;]+)/i.exec(cd)||/filename="?([^";]+)/i.exec(cd);return mt?decodeURIComponent(mt[1]):"converted"}
+function save(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
+$("go").onclick=async()=>{
+  const m=$("msg"),md=mode();m.className="";m.textContent="";$("res").innerHTML="";$("go").disabled=true;
+  try{
+    if(md==="download"){
+      m.textContent="Converting "+items.length+" file(s)...";
+      const fd=new FormData();fd.append("format",fmt);fd.append("quality",$("q").value);
+      items.forEach(it=>{fd.append("files",it.file,it.file.name);fd.append("paths",it.path)});
+      const r=await fetch("/api/convert",{method:"POST",body:fd});
+      if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error||"Conversion failed")+(j.details?": "+j.details.slice(0,3).join("; "):""))}
+      save(await r.blob(),cdName(r));const f=+r.headers.get("X-Failed");
+      m.textContent=`Done. ${r.headers.get("X-Converted")} converted`+(f?`, ${f} failed (see errors.txt in the ZIP)`:"")+".";
+    }else if(md==="folder"){
+      const dest=$("dest").value.trim();if(!dest)throw new Error("Choose or type an output folder first.");
+      try{localStorage.setItem("dest",dest)}catch(e){}
+      let ok=0;const fails=[];
+      for(let i=0;i<items.length;i++){
+        m.textContent=`Converting and saving ${i+1} of ${items.length}...`;
+        const fd=pack(items[i]);fd.append("dest",dest);fd.append("keep",$("keep").checked?"1":"0");
+        const r=await fetch("/api/convert-save",{method:"POST",body:fd}),j=await r.json();
+        if(!r.ok)throw new Error(j.error||"Save failed");
+        ok+=j.saved.length;fails.push(...j.failed)}
+      m.className=fails.length?"err":"";
+      m.textContent=`Saved ${ok} file(s) to ${dest}`+(fails.length?`. ${fails.length} failed: ${fails.slice(0,3).join("; ")}`:".");
+      if(ok&&$("openf").checked)fetch("/api/open-folder",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({path:dest})});
+    }else{
+      let ok=0;const fails=[];
+      for(let i=0;i<items.length;i++){
+        m.textContent=`Converting ${i+1} of ${items.length}...`;
+        const r=await fetch("/api/convert",{method:"POST",body:pack(items[i])});
+        if(!r.ok){const j=await r.json().catch(()=>({}));fails.push(items[i].path+": "+((j.details||[j.error||"failed"])[0]));continue}
+        const blob=await r.blob(),name=cdName(r),li=document.createElement("li"),sp=document.createElement("span"),b=document.createElement("button");
+        sp.textContent=`${name} (${kb(blob.size)})`;b.textContent="Save";
+        b.onclick=()=>{save(blob,name);b.textContent="Saved"};li.append(sp,b);$("res").append(li);ok++}
+      m.className=fails.length?"err":"";
+      m.textContent=`${ok} ready. Click Save on each file.`+(fails.length?` ${fails.length} failed: ${fails.slice(0,3).join("; ")}`:"");
+    }
+  }catch(err){m.className="err";m.textContent=err.message}
+  $("go").disabled=!items.length};
+</script></body></html>

@@ -1,0 +1,11 @@
+{% extends "resume_studio/base.html" %}
+{% block title %}Resume templates{% endblock %}
+{% block content %}
+<main class="rs"><nav class="rs-nav"><a href="/resume">&larr; Resume Studio</a></nav>
+<h1>Template gallery</h1><p class="sub">24 different layouts. Previews use sample data; your content is never changed by switching templates. <b>ATS-friendly: High</b> means online application systems read the layout reliably (single column, plain headings). <b>Low</b> means columns, bands or sidebars that some systems read out of order: fine for direct sends and print, not for online portals.</p>
+<div class="bar"><label class="row">Family <select id="ffam"><option value="">All</option><option value="ats">ATS-first</option><option value="visual">Visual</option><option value="executive">Executive</option><option value="entry">Entry level</option><option value="academic">Academic</option><option value="regional">Regional</option><option value="business">Business / office</option></select></label>
+<label class="row">ATS-friendly level <select id="frisk"><option value="">Any</option><option value="low">High</option><option value="medium">Medium</option><option value="high">Low</option></select></label><label class="row"><input type="checkbox" id="fphoto"> Photo layout</label><span id="target" class="chip info" hidden></span></div>
+<div id="g" class="gallery"></div></main>
+<script type="application/json" id="tdata">{{ templates|tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="/static/resume/js/gallery.js"></script>{% endblock %}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document studio v{{ version }}</title><link rel="stylesheet" href="/static/base.css">
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;align-items:start}@media (max-width:980px){.cols{grid-template-columns:1fr}}
+#big{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+#big img{max-width:100%;max-height:72vh;box-shadow:0 2px 10px #0005;background:#fff}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px;text-align:center}.tile.over{outline:3px solid var(--acc)}.tile.hid{opacity:.7}
+.tb{height:110px;display:flex;align-items:center;justify-content:center;background:#fff2;border-radius:3px;cursor:zoom-in;overflow:hidden}.tb img{max-width:100%;max-height:106px;background:#fff;pointer-events:none}
+.tile .t{font-size:.82rem;margin-top:6px;height:2.6em;overflow:hidden}.tile .bt{display:flex;gap:4px;justify-content:center}.tile .bt button{padding:2px 8px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:10px;margin-bottom:10px}.sheet.over{outline:3px solid var(--acc)}
+.sheet .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.handle{cursor:grab;font-size:1.3rem;user-select:none;padding:0 6px}
+.sheet .tv{overflow:auto;max-height:190px;margin-top:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg)}
+.sheet table{border-collapse:collapse;font-size:.8rem;white-space:nowrap}.sheet td{border:1px solid var(--line);padding:2px 6px}.sheet tr:first-child td{font-weight:700;background:var(--panel)}
+.warn{padding:8px 12px;border-left:4px solid #e8590c;background:var(--panel);margin:10px 0}.badge{background:var(--acc);color:var(--acc-ink);padding:2px 10px;border-radius:99px;font-size:.8rem;font-weight:700}
+#outline{margin:0 0 14px;padding:0 0 0 18px}#outline li{margin:2px 0}
+</style></head><body><main>
+<nav style="margin-bottom:14px"><a href="/">&larr; All tools</a></nav>
+<h1>Document studio</h1><p class="sub">Preview Word, PowerPoint and Excel files visually. Reorder slides and sheets in the real file, or send the pages to the PDF editor to reorder, crop and edit text.</p>
+<div id="start"><div class="drop" id="drop"><p>Drop a Word, PowerPoint or Excel file here</p><button class="go" id="open">Open file</button><input id="fi" type="file" accept=".doc,.docx,.odt,.rtf,.txt,.ppt,.pptx,.odp,.xls,.xlsx,.ods,.csv" hidden><div id="omsg" class="mute" style="margin-top:10px"></div></div></div>
+<div id="ed" hidden>
+ <div class="row" style="margin-bottom:12px"><b id="dname"></b><span class="badge" id="kind"></span><span class="mute" id="dnote"></span></div>
+ <div class="row" style="margin-bottom:14px"><button id="pdfed" class="go">Open pages in PDF editor (reorder, crop, edit text)</button><a id="dlpdf" href="#"><button>Download as PDF</button></a><button id="another">Open another file</button></div>
+ <div class="cols"><div><div id="warn"></div><div id="main"></div>
+   <div id="savebar" hidden style="margin-top:16px"><div class="row"><label>File name <input id="fname" type="text" style="width:220px" disabled></label><label><input type="radio" name="dm" value="dl" checked> Download</label><label><input type="radio" name="dm" value="folder"> Save to folder</label>
+   <span id="fb" hidden><input id="dest" type="text" placeholder="C:\Users\you\Documents" style="width:240px"> <button id="bb">Browse...</button></span><button class="go" id="save">Save changes</button></div></div><div id="msg" role="status"></div></div>
+  <div id="big"><div class="mute">Click a page, slide or thumbnail to preview it here.</div></div></div>
+</div></main>
+<script>
+const $=id=>document.getElementById(id),ce=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let M=null,order=[],sheets=[],dragI=null;const say=(t,e)=>{$("msg").className=e?"err":"";$("msg").textContent=t||""};
+$("open").onclick=()=>$("fi").click();$("another").onclick=()=>$("fi").click();$("fi").onchange=e=>{if(e.target.files[0])openFile(e.target.files[0]);e.target.value=""};
+const dz=$("drop");["dragenter","dragover"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add("over")}));["dragleave","drop"].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove("over")}));
+dz.addEventListener("drop",e=>{if(e.dataTransfer.files[0])openFile(e.dataTransfer.files[0])});
+async function openFile(f){$("omsg").textContent="Rendering preview (Word/Office files need a few seconds)...";const fd=new FormData();fd.append("file",f);
+  try{const r=await fetch("/api/office/open",{method:"POST",body:fd}),j=await r.json();if(!r.ok){$("omsg").textContent=j.error||"Cannot open";return}M=j;$("omsg").textContent="";show()}catch(e){$("omsg").textContent=e.message}}
+function big(n,cap){$("big").innerHTML="";const im=ce("img");im.src=`/api/doc/${M.token}/page/${n}.png?dpi=100`;im.alt=cap;$("big").append(im,ce("div","mute",cap))}
+function tilePage(p,cap){return`/api/doc/${M.token}/thumb/${p}.jpg`}
+function show(){$("start").hidden=true;$("ed").hidden=false;$("dname").textContent=M.name;$("kind").textContent={word:"Word",slides:"PowerPoint",sheet:"Excel"}[M.kind];$("dnote").textContent=M.note||"";say("");
+  $("dlpdf").href=`/api/office/${M.token}/pdf`;$("pdfed").onclick=()=>{location.href="/pdf-editor?tok="+M.token};$("big").innerHTML='<div class="mute">Click a page, slide or thumbnail to preview it here.</div>';
+  $("warn").innerHTML="";$("savebar").hidden=M.kind==="word";const m=$("main");m.innerHTML="";
+  if(M.kind==="slides"){order=M.slides.map(s=>s.idx);drawSlides()}else if(M.kind==="sheet"){sheets=M.sheets.map(s=>({...s}));drawSheets();if(M.warn&&M.warn.trim())$("warn").append(ce("div","warn",`This workbook contains ${M.warn.trim().toLowerCase()}. Saving a reorganized .xlsx can drop charts and images (your original file is untouched). Use "Download as PDF" if you need exact visuals.`))}
+  else drawWord()}
+function drawWord(){const m=$("main");if(M.outline&&M.outline.length){m.append(ce("h2","","Outline ("+(M.words||0)+" words)"));const ol=ce("ul");ol.id="outline";M.outline.forEach(o=>{const li=ce("li","",o.text);li.style.marginLeft=(o.level-1)*16+"px";ol.append(li)});m.append(ol)}
+  m.append(ce("h2","",M.pages.length+" page"+(M.pages.length>1?"s":"")+" (rendered preview)"));const g=ce("div");g.id="grid";M.pages.forEach((_,i)=>{const t=ce("div","tile"),tb=ce("div","tb"),im=ce("img");im.src=tilePage(i);tb.append(im);tb.onclick=()=>big(i,"Page "+(i+1));t.append(tb,ce("div","t","Page "+(i+1)));g.append(t)});m.append(g);
+  m.append(ce("p","mute","Word pages are laid out by Word, so they can't be reordered in the .docx itself. Use the PDF editor button to reorder, crop and edit text on these pages. To change words inside the .docx, use the Word Find & Replace tool."))}
+function drawSlides(){const m=$("main");m.innerHTML="";m.append(ce("h2","",order.length+" slide(s). Drag to reorder, delete to remove."));const g=ce("div");g.id="grid";
+  order.forEach((idx,i)=>{const s=M.slides[idx],t=ce("div","tile"+(s.hidden?" hid":""));t.draggable=true;const tb=ce("div","tb");
+    if(s.page===null)tb.append(ce("span","mute","Hidden slide (no preview)"));else{const im=ce("img");im.src=tilePage(s.page);tb.append(im);tb.onclick=()=>big(s.page,`Slide ${idx+1}: ${s.title}`)}
+    const bt=ce("div","bt"),del=ce("button","","Delete");del.onclick=e=>{e.stopPropagation();if(order.length<2){say("Keep at least one slide.",1);return}order.splice(i,1);drawSlides()};bt.append(del);
+    t.append(tb,ce("div","t",`#${i+1} (was ${idx+1}) ${s.title}`),bt);
+    t.ondragstart=e=>{dragI=i;e.dataTransfer.setData("text/plain",String(i))};t.ondragover=e=>{e.preventDefault();t.classList.add("over")};t.ondragleave=()=>t.classList.remove("over");
+    t.ondrop=e=>{e.preventDefault();if(dragI===null||dragI===i)return;const[x]=order.splice(dragI,1);order.splice(i,0,x);dragI=null;drawSlides()};g.append(t)});m.append(g)}
+function drawSheets(){const m=$("main");m.innerHTML="";m.append(ce("h2","",sheets.length+" sheet(s). Drag the handle to reorder; rename, hide or delete."));
+  sheets.forEach((s,i)=>{const c=ce("div","sheet"),hd=ce("div","hd"),h=ce("span","handle","⠿");h.title="Drag to reorder";h.draggable=true;h.ondragstart=e=>{dragI=i;e.dataTransfer.setData("text/plain",String(i));e.dataTransfer.setDragImage(c,10,10)};
+    const nm=ce("input");nm.type="text";nm.value=s.name;nm.setAttribute("aria-label","Sheet name");nm.oninput=()=>{s.name=nm.value};
+    const hid=ce("label","","");const cb=ce("input");cb.type="checkbox";cb.checked=s.hidden;cb.onchange=()=>{s.hidden=cb.checked};hid.append(cb," Hidden");
+    const del=ce("button","","Delete");del.onclick=()=>{if(sheets.length<2){say("Keep at least one sheet.",1);return}sheets.splice(i,1);drawSheets()};
+    hd.append(h,nm,hid,del,ce("span","mute",`${s.rows} rows × ${s.cols} cols`));
+    const tv=ce("div","tv"),tb=ce("table");(s.preview.length?s.preview:[[""]]).slice(0,10).forEach(r=>{const tr=ce("tr");r.forEach(v=>tr.append(ce("td","",v)));tb.append(tr)});tv.append(tb);c.append(hd,tv);
+    c.ondragover=e=>{e.preventDefault();c.classList.add("over")};c.ondragleave=()=>c.classList.remove("over");c.ondrop=e=>{e.preventDefault();if(dragI===null||dragI===i)return;const[x]=sheets.splice(dragI,1);sheets.splice(i,0,x);dragI=null;drawSheets()};m.append(c)})}
+document.querySelectorAll("input[name=dm]").forEach(r=>r.onchange=()=>{$("fb").hidden=document.querySelector("input[name=dm]:checked").value!=="folder"});
+try{$("dest").value=localStorage.getItem("dest")||""}catch(e){}
+$("bb").onclick=async()=>{say("Pick a folder in the dialog (it may open behind this window)...");try{const r=await fetch("/api/pick-folder",{method:"POST"}),j=await r.json();if(!r.ok)throw new Error(j.error);if(j.path)$("dest").value=j.path;say("")}catch(e){say(e.message,1)}};
+$("save").onclick=async()=>{try{$("save").disabled=true;say("Saving...");const folder=document.querySelector("input[name=dm]:checked").value==="folder",dest=$("dest").value.trim();if(folder&&!dest)throw new Error("Choose or type an output folder first.");
+    const body=M.kind==="slides"?{order}:{sheets:sheets.map(s=>({src:s.src,name:s.name,hidden:s.hidden}))};if(folder){body.dest=dest;try{localStorage.setItem("dest",dest)}catch(e){}}
+    const r=await fetch(`/api/office/${M.token}/save`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||"Save failed");
+    if(folder){say("Saved to "+(await r.json()).saved[0])}else{const cd=r.headers.get("Content-Disposition")||"",mt=/filename="?([^";]+)/i.exec(cd),a=ce("a");a.href=URL.createObjectURL(await r.blob());a.download=mt?mt[1]:"result";a.click();say("Saved "+a.download)}
+  }catch(e){say(e.message,1)}$("save").disabled=false};
+</script></body></html>

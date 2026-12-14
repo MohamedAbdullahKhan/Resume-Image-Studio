@@ -1,0 +1,11 @@
+{% extends "resume_studio/base.html" %}
+{% block title %}Import resume{% endblock %}
+{% block content %}
+<main class="rs"><nav class="rs-nav"><a href="/resume">&larr; Resume Studio</a></nav><h1>Import an existing resume</h1>
+<p class="sub">DOCX, text-based PDF or TXT. The original file is kept separately. Extraction is heuristic: you review everything before it becomes a resume.</p>
+<div class="steps" id="steps"><span class="on">1 Choose file</span><span>2 Review extraction</span><span>3 Map leftovers</span><span>4 Preview &amp; confirm</span></div>
+<section id="s1" class="panel"><div class="drop" id="drop"><p>Drop a .docx, .pdf or .txt file here (max 10 MB)</p><button class="go" id="pick">Choose file</button><input id="fi" type="file" accept=".docx,.pdf,.txt" hidden></div>
+<label class="row" style="margin-top:10px"><input type="checkbox" id="ocr"> If the PDF is scanned, run OCR (needs Tesseract installed)</label><div id="msg" role="status" class="mute" style="margin-top:8px"></div></section>
+<section id="s2" hidden></section></main>
+{% endblock %}
+{% block scripts %}<script src="/static/resume/js/import.js"></script>{% endblock %}

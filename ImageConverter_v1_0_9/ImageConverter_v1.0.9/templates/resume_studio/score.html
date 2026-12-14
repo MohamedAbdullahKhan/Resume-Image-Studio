@@ -1,0 +1,14 @@
+{% extends "resume_studio/base.html" %}
+{% block title %}ATS check{% endblock %}
+{% block bodyattrs %} data-rid="{{ rid }}"{% endblock %}
+{% block content %}
+<main class="rs"><nav class="rs-nav"><a href="/resume">&larr; Dashboard</a><a href="/resume/{{ rid }}/edit">Back to editor</a><a href="/resume/{{ rid }}/preview">Preview &amp; export</a></nav>
+<h1>ATS check</h1><div class="note" id="disc"></div>
+<div class="tabs2"><button id="tR" aria-pressed="true">1. Readability / parser readiness</button><button id="tJ" aria-pressed="false">2. Job description match</button></div>
+<section id="pR"><div class="panel"><p class="mute">Checks whether an applicant tracking system can read this document: text extraction, contact details, standard headings, layout risks. <b>No job description needed.</b></p><button class="go" id="runR">Run readability check</button> <span id="rmsg" class="mute"></span></div><div id="rOut"></div></section>
+<section id="pJ" hidden><div class="panel"><p class="mute">Compare your resume with one specific job posting. Nothing is fetched from the internet and your resume is never changed automatically: suggestions are for you to accept or ignore, and only if they are true.</p>
+ <div class="cols2"><label class="fld">Target job title <input type="text" id="jTitle" maxlength="120"></label><label class="fld">Company (optional) <input type="text" id="jCo" maxlength="120"></label><label class="fld">Location (optional) <input type="text" id="jLoc" maxlength="120"></label><label class="fld">Job URL (optional, for your reference only; not opened) <input type="url" id="jUrl" maxlength="500"></label></div>
+ <label class="fld">Job description (paste the full posting) <textarea id="jd" rows="9" style="min-height:160px" maxlength="20000"></textarea></label><label class="fld c"><input type="checkbox" id="jSave"> Save this job description with the resume</label>
+ <button class="go" id="runJ" style="margin-top:8px">Analyze match</button> <span id="jmsg" class="mute"></span></div><div id="jOut"></div></section></main>
+{% endblock %}
+{% block scripts %}<script src="/static/resume/js/score.js"></script>{% endblock %}

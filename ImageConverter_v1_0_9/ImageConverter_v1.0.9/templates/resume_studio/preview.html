@@ -1,0 +1,25 @@
+{% extends "resume_studio/base.html" %}
+{% block title %}Preview and export{% endblock %}
+{% block bodyattrs %} data-rid="{{ rid }}"{% endblock %}
+{% block content %}
+<main class="rs"><nav class="rs-nav"><a href="/resume">&larr; Dashboard</a><a href="/resume/{{ rid }}/edit">Back to editor</a><a href="/resume/{{ rid }}/score">ATS check</a></nav>
+<h1>Preview &amp; export</h1><p class="sub">The preview is the real PDF made by your browser engine (Edge or Chrome, no LibreOffice needed), so pagination and footers match the file you download.</p>
+<div class="cols2" style="grid-template-columns:360px 1fr;align-items:start">
+<div>
+ <div class="panel"><h2>Export options</h2>
+  <div class="row"><label><input type="checkbox" id="fPdf" checked> PDF</label><label><input type="checkbox" id="fDocx" checked> Word (.docx)</label><label><input type="checkbox" id="fTxt"> Text (.txt)</label><label><input type="checkbox" id="fMd"> Markdown (.md)</label></div>
+  <label class="fld">Template <select id="oTpl"></select></label>
+  <label class="fld">Page size <select id="oSize"><option value="A4">A4</option><option value="Letter">US Letter</option></select></label>
+  <label class="fld c"><input type="checkbox" id="oPhoto"> Include photo (if the template supports it)</label><label class="fld c"><input type="checkbox" id="oQr"> Include QR codes</label>
+  <label class="fld c"><input type="checkbox" id="oFName" checked> Footer: candidate name</label><label class="fld c"><input type="checkbox" id="oFPage" checked> Footer: page numbers</label>
+  <label class="fld">File name (without extension) <input type="text" id="oName" maxlength="80"></label><p class="mute" id="fnPrev" style="font-size:.8rem;margin:4px 0"></p>
+  <label class="fld">Save to a folder (optional, never overwrites) <input type="text" id="oDest" placeholder="C:\Users\you\Documents\Resumes"></label><button id="browse" style="margin-top:6px">Browse...</button>
+  <div class="row" style="margin-top:14px"><button class="go" id="gen">Update preview</button><button class="go" id="exp">Export</button></div><div id="msg" role="status" class="mute" style="margin-top:8px"></div></div>
+ <div class="panel"><h2>ATS-friendliness of this choice</h2><div id="risk" class="mute">—</div></div>
+ <div class="panel"><h2>Results</h2><div id="results" class="mute">Nothing exported yet.</div></div>
+ <div class="panel"><h2>Export history</h2><div id="hist" class="mute">—</div></div>
+</div>
+<div><div class="mtool" id="vbar" style="display:flex"><span id="pgs"></span></div><div id="checks" class="row"></div><div class="thumbs" id="thumbs"></div><div style="text-align:center"><img id="big" class="bigpg" alt="Resume page preview" hidden><p class="mute" id="cap"></p></div><div id="pmsg"></div></div>
+</div></main>
+{% endblock %}
+{% block scripts %}<script src="/static/resume/js/preview.js"></script>{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "resume_studio/base.html" %}
+{% block title %}Resume Studio{% endblock %}
+{% block content %}
+<main class="rs">
+<nav class="rs-nav"><a href="/">&larr; All tools</a><span class="sp"></span><a href="/resume/templates">Template gallery</a><a href="/resume/import">Import a resume</a></nav>
+<h1>Resume Studio</h1><p class="sub">Build, edit and check resumes locally. Nothing is uploaded anywhere: your resumes stay in this application's data folder.</p>
+<div class="bar"><button class="go" id="new">+ New resume</button><a class="btn" href="/resume/import">Import existing resume</a>
+ <input type="search" id="q" placeholder="Search by name, role or title" aria-label="Search resumes"><label class="row">Sort <select id="sort"><option value="updated">Last modified</option><option value="name">Name</option><option value="created">Created</option><option value="template">Template</option></select></label>
+ <label class="row">Template <select id="ftpl"><option value="">All templates</option></select></label></div>
+<div id="list" class="cards" aria-live="polite"></div>
+<details class="panel" style="margin-top:28px"><summary><b>Privacy and data</b></summary><p class="mute">Resumes, photos and exports are stored on this computer only (data folder next to the application). No analytics, no external services. You can delete everything below.</p><button id="purge">Delete ALL resume data...</button></details>
+</main>
+{% endblock %}
+{% block scripts %}<script src="/static/resume/js/dashboard.js"></script>{% endblock %}
